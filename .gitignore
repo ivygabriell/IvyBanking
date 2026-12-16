@@ -32,3 +32,6 @@ bin/
 
 # Project Data
 /src/private/
+
+# Configuração local do Claude Code, só desta máquina
+/.claude/settings.local.json
