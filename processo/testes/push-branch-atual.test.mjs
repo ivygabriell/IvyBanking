@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { git, projeto, projetoComum } from './apoio.mjs';
+import { comHeredoc, git, projeto, projetoComum } from './apoio.mjs';
 
 const naMain = projetoComum();
 const naFeat = projetoComum({ branch: 'feat/x' });
 
-for (const cmd of ['git push -o ci.skip origin', 'git push', 'git push origin', 'git push origin HEAD', 'git push -u origin @',
+for (const cmd of ['git push -o ci.skip origin', 'git push -u origin "$(git branch --show-current)"', 'git push origin $(git branch --show-current)', 'git push', 'git push origin', 'git push origin HEAD', 'git push -u origin @',
   'git push origin 2>&1 | tail -3', 'git push > /tmp/log', 'git push -u origin 2>/dev/null', 'git push &> /dev/null',
   'git checkout -- README.md && git push', 'git checkout README.md && git push']) {
   test(`push: com a main em uso, bloqueia ${cmd}`, () => {
@@ -31,6 +31,11 @@ for (const cmd of [
   'git push -o ci.skip origin feat/x',
   'grep "git push origin main" README.md',
   'git log --grep "push main"',
+  `git commit -m ${comHeredoc("1) copo d'agua: `git push origin main` :(")} && git push -u origin feat/x`,
+  'git fetch origin main',
+  'git push -u origin "$(git branch --show-current)"',
+  "git commit -F - <<'EOF'\nNunca use `git push origin main`\nEOF",
+  'cat <<-EOF\n\tgit push origin main\n\tEOF\ngit status',
   '# antes: git status; git push origin main\ngit status',
   "git commit -F - <<'EOF'\ngit push origin main\nEOF",
 ]) {

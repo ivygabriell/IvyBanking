@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NOME_REGISTRO, NOME_SKILLS } from '../hooks/registro.mjs';
-import { SHA, frase, projeto, projetoComum } from './apoio.mjs';
+import { SHA, comHeredoc, frase, projeto, projetoComum } from './apoio.mjs';
 
 const CERTO = `gh pr merge 7 --merge --match-head-commit ${SHA}`;
 
@@ -40,6 +40,23 @@ for (const [cmd, motivo] of [
   ['saida="$(gh pr merge 7 --squash 2>&1)"; echo "$saida"', /commit de merge/],
   ['echo 7 | xargs gh pr merge --squash', /informe o número/],
   ['grep a <<< "abc"\ngh pr merge 7 --squash', /commit de merge/],
+  [`gh pr comment 7 --body ${comHeredoc("copo d'agua")} && gh pr merge 7 --squash && gh pr comment 7 --body ${comHeredoc("caixa d'agua")}`, /commit de merge/],
+  [`gh pr comment 7 --body ${comHeredoc("copo d'agua")}\ngh pr merge 7 --squash\ngh pr comment 7 --body ${comHeredoc("caixa d'agua")}`, /commit de merge/],
+  [`gh pr comment 7 --body ${comHeredoc('triste :(')} && gh pr merge 7 --squash --subject "x"`, /commit de merge/],
+  [`gh pr comment 7 --body ${comHeredoc('1) tela de 6" ok')} && gh pr merge 7 --squash --subject "x"`, /commit de merge/],
+  ['x="$(\n# d\'agua\ngh pr merge 7 --squash)"', /commit de merge/],
+  ["echo $'d\\'agua' && gh pr merge 7 --squash && echo 'ok'", /commit de merge/],
+  ['echo "$((gh pr merge 7 --squash))"', /commit de merge/],
+  ['((true) && (gh pr merge 7 --squash))', /commit de merge/],
+  ['x="$(case a in a) echo "y";; esac)" && gh pr merge 7 --squash && echo "ok"', /commit de merge/],
+  ['x="$({ case a in a) gh pr merge 7 --squash;; esac; })"', /commit de merge/],
+  ['time -p gh pr merge 7 --squash', /commit de merge/],
+  ['gh pr checkout 9', /código de fork/],
+  ['git fetch origin pull/9/head:pr-9', /código de fork/],
+  ['gh api -X PUT repos/o/r/branches/main/protection --input f.json', /a API não integra/],
+  ['gh api -X PUT repos/o/r/rulesets/1 -f enforcement=disabled', /a API não integra/],
+  ['gh api -X POST repos/o/r/rulesets --input f.json', /a API não integra/],
+  ["gh api graphql -f query='mutation { deleteBranchProtectionRule(input: {}) { clientMutationId } }'", /a API não integra/],
   ['gh api -X PUT repos/o/r/pulls/7/merge', /a API não integra/],
   ['gh api -X PUT "repos/o/r/pulls/$N/merge"', /a API não integra/],
   ['gh api -X POST repos/o/r/merges -f base=main -f head=feat/x', /a API não integra/],
@@ -60,6 +77,10 @@ for (const [cmd, motivo] of [
 for (const cmd of [
   'gh api repos/o/r/pulls/7/merge', 'gh api repos/o/r/branches/main/protection', 'gh pr view 7',
   'gh pr comment 7 --body "depois: gh pr merge 7 --squash"',
+  `${CERTO} --body "veja https://github.com/o/r/issues/1"`,
+  'gh api repos/o/r/issues/5/comments -f body="veja app/contents/x.md e /pulls/7/merge"',
+  `gh pr comment 7 --body ${comHeredoc("1) Nunca use `git push --force` no copo d'agua")}`,
+  'n=$((1 << (2 + 1))) && echo "$n"',
 ]) {
   test(`merge: libera ${cmd}`, () => {
     const r = pronto().comando(cmd);

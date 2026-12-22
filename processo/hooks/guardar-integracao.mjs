@@ -38,21 +38,24 @@ const push = problemaDePush(comandos, entrada.cwd || raiz);
 if (push === 'forcado') bloquear('push forçado só com a confirmação explícita da pessoa, e quem roda é ela.');
 if (push === 'main') bloquear('nada vai direto para a main. Abra um PR.');
 
-const { merges, porApi } = mergesDoGh(comandos);
-if (porApi) bloquear('a API não integra, não escreve na main e não tira a proteção dela. Integre com gh pr merge N --merge --match-head-commit <SHA>.');
+const { merges, porApi, trazPr } = mergesDoGh(comandos);
+if (porApi) bloquear('a API não integra, não escreve na main e não muda a proteção dela. Integre com gh pr merge N --merge --match-head-commit <SHA>; a proteção quem muda é a pessoa.');
+if (trazPr) bloquear('este comando pode trazer código de fork para uma pasta com sessão, e os hooks rodam os arquivos da pasta. Leia com gh pr diff N; para uma branch do projeto, use git fetch e git switch.');
 for (const tokens of merges) conferirMerge(tokens);
 process.exit(0);
 
 function conferirMerge(tokens) {
-  if (tokens.some((t) => /^(-R|--repo)/.test(t) || /:\/\//.test(t))) bloquear('integre pelo número do PR, na pasta do projeto, sem --repo nem URL: a política avalia o PR deste repositório.');
+  const outroRepo = () => bloquear('integre pelo número do PR, na pasta do projeto, sem --repo nem URL: a política avalia o PR deste repositório.');
   if (tokens.some((t) => /^--admin\b/.test(t))) bloquear('--admin pula os checks obrigatórios. Tire a opção.');
   let pr = null;
   let sha = null;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
     if (t.startsWith('--match-head-commit=')) { sha = t.split('=')[1]; continue; }
+    if (/^(-R|--repo)/.test(t)) outroRepo();
     if (COM_VALOR.has(t)) { if (t === '--match-head-commit') sha = tokens[i + 1]; i++; continue; }
     if (t.startsWith('-')) continue;
+    if (t.includes('://')) outroRepo();
     if (!pr) pr = (t.match(/(?:pull\/)?#?(\d+)\/?$/) || [])[1] || null;
   }
   if (!pr) bloquear('informe o número do PR: gh pr merge N --merge --match-head-commit <SHA>.');

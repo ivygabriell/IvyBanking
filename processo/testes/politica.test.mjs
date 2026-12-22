@@ -84,3 +84,14 @@ test('política: quando o merge publica, todo PR pede a pessoa', (t) => {
   writeFileSync(arquivo, JSON.stringify({ ...JSON.parse(readFileSync(arquivo, 'utf8')), merge_publica: true }));
   assert.equal(JSON.parse(p.politica('--arquivos', 'src/Main.java', '--trilha', 'Básico').saida).requer_aprovacao, true);
 });
+
+test('política: o Padrão exige revisão, e só o pequeno dispensa o test-engineer', () => {
+  const personas = (...args) => avaliar('--arquivos', 'src/A.java', '--trilha', 'Padrão', ...args).personas_exigidas.map((x) => x.skill.split(':')[1]);
+  assert.deepEqual(personas('--linhas', '49'), ['code-reviewer']);
+  assert.deepEqual(personas('--linhas', '50'), ['code-reviewer', 'test-engineer']);
+});
+
+test('política: Builder e Lead declaram o cenário', () => {
+  for (const papel of ['builder', 'lead'])
+    assert.match(avaliar('--arquivos', 'src/A.java', '--trilha', 'Básico', '--papel', papel).erros.join(), /não declara o cenário/);
+});

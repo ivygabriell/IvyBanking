@@ -18,6 +18,9 @@ export const AMBIENTE = Object.fromEntries(Object.entries(process.env).filter(([
 // A frase é montada aqui para que nenhum comando de sessão precise contê-la.
 export const frase = (pr) => `aprovo #${pr}`;
 
+// A forma que o Claude Code usa para textos longos: "$(cat <<'EOF' ... EOF)"
+export const comHeredoc = (texto) => `"$(cat <<'EOF'\n${texto}\nEOF\n)"`;
+
 export function git(dir, ...args) {
   const r = spawnSync('git', ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8', env: AMBIENTE });
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { projetoComum } from './apoio.mjs';
+import { comHeredoc, projetoComum } from './apoio.mjs';
 
 const naFeat = projetoComum({ branch: 'feat/x' });
 
@@ -57,6 +57,7 @@ for (const cmd of [
   'bash <<< "git push origin main"',
   'git push origin main > /dev/null 2>&1',
   'cat <(git push origin main)',
+  `git commit -m ${comHeredoc("copo d'agua")} && git push origin main && gh pr comment 7 --body ${comHeredoc("caixa d'agua")}`,
   'git push origin main>/tmp/log',
   '>/tmp/log git push origin main',
   'git push origin HEAD:heads/main',

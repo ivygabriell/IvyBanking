@@ -26,7 +26,7 @@ export function gravarRegistro(raiz, aprovacoes) {
 }
 
 export function avaliarPr(raiz, numero) {
-  const r = spawnSync(process.execPath, [join(raiz, 'processo', 'scripts', 'politica-de-integracao.mjs'), '--pr', String(numero)], { encoding: 'utf8', env: process.env });
+  const r = spawnSync(process.execPath, [join(raiz, 'processo', 'scripts', 'politica-de-integracao.mjs'), '--pr', String(numero)], { encoding: 'utf8', env: process.env, timeout: 30000 });
   if (!r.stdout) return { falha: (r.stderr || 'sem resposta').trim() };
   try { return JSON.parse(r.stdout); } catch { return { falha: r.stdout.trim() }; }
 }
