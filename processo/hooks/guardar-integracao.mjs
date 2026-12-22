@@ -5,6 +5,9 @@
 import { NOME_REGISTRO, NOME_SKILLS, avaliarPr, conferirSkills, lerEntrada, lerRegistro } from './registro.mjs';
 import { comandosSimples, mergesDoGh, problemaDePush } from './comandos.mjs';
 
+// Só o código 2 bloqueia: um erro do próprio guarda também precisa recusar a ação.
+process.on('uncaughtException', (e) => bloquear(`o guarda não conseguiu avaliar a ação (${e.message}).`));
+
 const entrada = lerEntrada();
 const ferramenta = String(entrada.tool_name || '');
 const dados = entrada.tool_input || {};
@@ -15,6 +18,7 @@ function bloquear(motivo) {
   process.exit(2);
 }
 
+if (!ferramenta) bloquear('o guarda recebeu uma entrada que não consegue ler.');
 if (['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(ferramenta)) {
   const alvo = String(dados.file_path || dados.notebook_path || '');
   if (alvo.includes(NOME_REGISTRO)) bloquear('o registro de aprovações só é escrito pelo hook, a partir da mensagem da pessoa.');
@@ -35,11 +39,13 @@ if (push === 'forcado') bloquear('push forçado só com a confirmação explíci
 if (push === 'main') bloquear('nada vai direto para a main. Abra um PR.');
 
 const { merges, porApi } = mergesDoGh(comandos);
-if (porApi) bloquear('integre com gh pr merge N --merge --match-head-commit <SHA>, para a política conferir o PR.');
+if (porApi) bloquear('a API não integra, não escreve na main e não tira a proteção dela. Integre com gh pr merge N --merge --match-head-commit <SHA>.');
 for (const tokens of merges) conferirMerge(tokens);
 process.exit(0);
 
 function conferirMerge(tokens) {
+  if (tokens.some((t) => /^(-R|--repo)/.test(t) || /:\/\//.test(t))) bloquear('integre pelo número do PR, na pasta do projeto, sem --repo nem URL: a política avalia o PR deste repositório.');
+  if (tokens.some((t) => /^--admin\b/.test(t))) bloquear('--admin pula os checks obrigatórios. Tire a opção.');
   let pr = null;
   let sha = null;
   for (let i = 0; i < tokens.length; i++) {
@@ -51,7 +57,7 @@ function conferirMerge(tokens) {
   }
   if (!pr) bloquear('informe o número do PR: gh pr merge N --merge --match-head-commit <SHA>.');
   if (!tokens.includes('--merge')) bloquear('integre com commit de merge (--merge).');
-  if (tokens.includes('--delete-branch') || tokens.includes('-d')) bloquear('a branch integrada fica no GitHub. Tire --delete-branch.');
+  if (tokens.some((t) => /^(--delete-branch\b|-d$)/.test(t))) bloquear('a branch integrada fica no GitHub. Tire --delete-branch.');
   if (!sha || sha.length < 7) bloquear('informe o SHA verificado: --match-head-commit <SHA>.');
 
   const r = avaliarPr(raiz, pr);

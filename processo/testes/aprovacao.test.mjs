@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { frase, projeto } from './apoio.mjs';
+import { SHA, frase, projeto } from './apoio.mjs';
 
 for (const [nome, texto] of [
   ['sozinha', frase(7)],
@@ -10,7 +10,7 @@ for (const [nome, texto] of [
   test(`aprovação: registra a frase ${nome}`, (t) => {
     const p = projeto(t);
     p.mensagem(texto);
-    assert.deepEqual(p.aprovacoes().map((a) => a.pr), [7]);
+    assert.deepEqual(p.aprovacoes().map((a) => [a.pr, a.sha]), [[7, SHA]]);
   });
 }
 
@@ -39,4 +39,17 @@ for (const [nome, texto] of [
 test('aprovação: mensagem comum passa em silêncio', (t) => {
   const p = projeto(t);
   assert.equal(p.mensagem('pode seguir').saida, '');
+});
+
+test('aprovação: soma às anteriores e não repete o mesmo PR na mensagem', (t) => {
+  const p = projeto(t);
+  p.mensagem(`${frase(7)} ${frase(7)}`);
+  p.mensagem(frase(8));
+  assert.deepEqual(p.aprovacoes().map((a) => a.pr), [7, 8]);
+});
+
+test('aprovação: não registra quando a política não consegue ler o PR', (t) => {
+  const p = projeto(t, { total: 5000 });
+  assert.match(p.mensagem(frase(7)).saida, /Não registrei/);
+  assert.deepEqual(p.aprovacoes(), []);
 });

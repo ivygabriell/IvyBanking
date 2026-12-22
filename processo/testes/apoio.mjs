@@ -5,16 +5,21 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const PROCESSO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SHA = 'a'.repeat(40);
+export const SHA = 'a'.repeat(40);
+
+// Dentro de um hook do Git, GIT_DIR e companhia apontam para o repositório real. Sem tirar essas variáveis,
+// o git init e o commit dos testes cairiam nele.
+export const AMBIENTE = Object.fromEntries(Object.entries(process.env).filter(([nome]) => !nome.startsWith('GIT_')));
 
 // A frase é montada aqui para que nenhum comando de sessão precise contê-la.
 export const frase = (pr) => `aprovo #${pr}`;
 
 export function git(dir, ...args) {
-  const r = spawnSync('git', ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+  const r = spawnSync('git', ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8', env: AMBIENTE });
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
   return r.stdout.trim();
 }
@@ -47,21 +52,34 @@ export function criarProjeto({ branch = 'main', pr = {}, arquivos = ['README.md'
   const gh = join(base, 'gh');
   writeFileSync(gh, `#!/usr/bin/env node
 const d = JSON.parse(require('node:fs').readFileSync(${JSON.stringify(join(base, 'dados.json'))}, 'utf8'));
+const pedido = process.argv.slice(2).join(' ');
 if (process.argv[2] === 'pr') console.log(JSON.stringify(d.view));
+else if (!/--paginate/.test(pedido) || !/previous_filename/.test(pedido)) { console.error('consulta incompleta'); process.exit(1); }
 else for (const a of d.arquivos) console.log(JSON.stringify({ nome: a.filename, anterior: a.previous_filename ?? null }));
 `);
   chmodSync(gh, 0o755);
 
-  const env = { ...process.env, CLAUDE_PROJECT_DIR: raiz, POLITICA_GH: gh };
+  const env = { ...AMBIENTE, CLAUDE_PROJECT_DIR: raiz, POLITICA_GH: gh };
   const node = (caminho, { args = [], entrada = '' } = {}) => {
-    const r = spawnSync(process.execPath, [join(raiz, 'processo', caminho), ...args], { cwd: raiz, encoding: 'utf8', env, input: entrada });
+    const r = spawnSync(process.execPath, [join(raiz, 'processo', caminho), ...args], { cwd: raiz, encoding: 'utf8', env, input: entrada, timeout: 20000 });
     return { codigo: r.status, saida: r.stdout, erro: r.stderr };
   };
+  const registrar = (tool_name, tool_input, extra = {}) =>
+    node('hooks/registrar-skill.mjs', { entrada: JSON.stringify({ tool_name, tool_input, cwd: raiz, session_id: 's', ...extra }) });
+  const politica = (...args) => node('scripts/politica-de-integracao.mjs', { args });
   return {
-    base, raiz,
+    base, raiz, politica,
+    carregarSkill: (skill, extra) => registrar('Skill', { skill }, extra),
+    chamarPersona: (nome, prompt) => registrar('Agent', { subagent_type: nome, prompt }),
+    // Carrega, pelo hook de verdade, as skills que a política exige do PR 7
+    carregarSkillsExigidas() {
+      const r = JSON.parse(politica('--pr', '7').saida);
+      for (const skill of new Set([...r.skills_exigidas, ...r.skills_da_lead].map((s) => s.skill))) registrar('Skill', { skill });
+    },
+    mudarPr: (mudanca) => writeFileSync(join(base, 'dados.json'), JSON.stringify({ ...dados, view: { ...dados.view, ...mudanca } })),
     comando: (command) => node('hooks/guardar-integracao.mjs', { entrada: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: raiz, session_id: 's' }) }),
+    entradaCrua: (entrada) => node('hooks/guardar-integracao.mjs', { entrada }),
     mensagem: (prompt) => node('hooks/registrar-aprovacao.mjs', { entrada: JSON.stringify({ prompt, cwd: raiz }) }),
-    politica: (...args) => node('scripts/politica-de-integracao.mjs', { args }),
     aprovacoes: () => {
       const f = join(raiz, '.git', 'aprovacoes-registradas.json');
       return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
@@ -75,4 +93,11 @@ export function projeto(t, opcoes) {
   const p = criarProjeto(opcoes);
   t.after(p.apagar);
   return p;
+}
+
+// Um projeto só para o arquivo inteiro, para os casos que apenas leem: criar um por caso deixava a suíte lenta
+export function projetoComum(opcoes) {
+  let p;
+  after(() => p?.apagar());
+  return () => (p ??= criarProjeto(opcoes));
 }

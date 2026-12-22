@@ -27,6 +27,6 @@ for (const pr of pedidos) {
   registro.push({ pr, sha: r.sha, em: new Date().toISOString(), texto: texto.slice(0, 200) });
   avisos.push(`Aprovação da pessoa registrada pelo hook: PR #${pr} no commit ${r.sha.slice(0, 7)}. Copie a aprovação para o PR, com a data.`);
 }
-gravarRegistro(raiz, registro);
-process.stdout.write(`${avisos.join('\n')}\n`);
+const gravou = gravarRegistro(raiz, registro);
+process.stdout.write(gravou ? `${avisos.join('\n')}\n` : 'Não registrei a aprovação: não achei o diretório do Git deste projeto.\n');
 process.exit(0);

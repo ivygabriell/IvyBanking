@@ -32,7 +32,7 @@ export function avaliarPr(raiz, numero) {
 }
 
 export function lerEntrada() {
-  try { return JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { return {}; }
+  try { return JSON.parse(readFileSync(0, 'utf8')) ?? {}; } catch { return {}; }
 }
 
 // Decisão 033: o registro das skills carregadas e das personas chamadas.

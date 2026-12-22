@@ -6,7 +6,7 @@
 #   WORKTREES_DIR  pasta das tarefas (padrão: ../<nome-do-projeto>-tarefas)
 #   PORTA_INICIAL  primeira porta da faixa de 10 portas das tarefas (padrão: 3010)
 #   INSTALL_CMD    comando de instalação das dependências (padrão: npm ci --silent, só se houver package-lock.json); SKIP_INSTALL=1 pula
-#   DEV_CMD        comando do servidor, com {porta} no lugar da porta (padrão: npm run dev -- --port {porta})
+#   DEV_CMD        comando do servidor, com {porta} no lugar da porta (padrão: npm run dev -- --port {porta}, só se houver package.json)
 set -euo pipefail
 
 tipo="${1:-}"
@@ -62,7 +62,8 @@ if [[ "${SKIP_INSTALL:-}" != "1" ]]; then
   fi
 fi
 
-dev="${DEV_CMD:-npm run dev -- --port {porta}}"
+dev="${DEV_CMD:-}"
+if [[ -z "$dev" && -f "$dir/package.json" ]]; then dev="npm run dev -- --port {porta}"; fi
 cat <<MSG
 Tarefa criada.
   Pasta:   $dir
@@ -71,7 +72,7 @@ Tarefa criada.
 
 Próximos passos:
   cd "$dir"
-  ${dev//\{porta\}/$porta}      # servidor local desta tarefa
+  ${dev:+${dev//\{porta\}/$porta}      # servidor local desta tarefa}
 Leia o documento de desenvolvimento do projeto e siga o fluxo de teste e verificação.
 Ao terminar: rode os testes macro, git push -u origin $branch e abra o PR. Quem integra é a sessão Lead.
 MSG
