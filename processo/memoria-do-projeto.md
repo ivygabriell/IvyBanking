@@ -96,7 +96,7 @@ Depois:
 - [ ] README com `metodo:project-showcase` após a primeira entrega integrada.
 - [ ] Auditoria `security-audit` antes da primeira publicação; publicação só com autorização.
 - [ ] Fase 9: retrospectiva ao fim de cada marco grande.
-- [ ] Menores, da revisão do PR #2: o registro de personas conta a chamada, não a conclusão, e não guarda o SHA (a Lead confere os pareceres à mão); `remover-tarefa.sh` não valida o formato do slug; canal privado para relatar vulnerabilidade; fixar as Actions por SHA quando houver segredo ou publicação; durações de "bloqueio temporário" e "carência" se fecham na spec.
+- [ ] Menores, da revisão do PR #2: o registro de personas conta a chamada, não a conclusão, e não guarda o SHA (a Lead confere os pareceres à mão); `remover-tarefa.sh` não valida o formato do slug; canal privado para relatar vulnerabilidade; fixar as Actions por SHA quando houver segredo ou publicação; durações de "bloqueio temporário" e "carência" se fecham na spec; o guarda libera o push quando não consegue descobrir a branch (`cd "$VAR" && git push`), e aí quem segura é a proteção da `main`; `remover-tarefa.sh` e `skills-carregadas.mjs` não têm teste.
 - [ ] Decisão da pessoa, sem pressa: o histórico antigo da `main` expõe um e-mail pessoal. Apagar exige reescrever o histórico.
 
 Aprendizados:

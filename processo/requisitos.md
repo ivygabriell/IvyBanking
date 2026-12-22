@@ -75,7 +75,6 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
   - [ ] Cadastro completo termina em "em análise" e aparece na fila do painel.
   - [ ] Dois envios simultâneos com o mesmo CPF geram um único pedido.
   - [ ] Fechar o app na etapa 3 e reabrir volta à etapa 3.
-  - [ ] Aprovado o cadastro, a senha criada nele entra no app.
 - **Dependências:** nenhuma.
 - **Telas:** boas-vindas, dados, criar senha, documento, selfie, termos, em análise.
 - **Peso:** valor alto (porta de entrada); esforço M; risco alto (dados pessoais e biométricos).
@@ -106,7 +105,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Critérios de sucesso:**
   - [ ] Credencial correta em aparelho não cadastrado não dá acesso ao saldo antes da confirmação.
   - [ ] Após 5 min parado, a próxima chamada à API é recusada.
-  - [ ] Depois do 5º erro na senha de transação, nem a senha certa envia dinheiro até a recuperação.
+  - [ ] Aprovado o cadastro, a senha criada nele entra no app.
 - **Dependências:** R-03.
 - **Telas:** login, confirmar aparelho, criar senha de transação.
 - **Peso:** valor alto; esforço M; risco alto (tomada de conta).
@@ -121,7 +120,6 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Casos de erro:** selfie não confere → entra na fila de recuperação do painel, onde um operador aprova ou recusa com motivo, e a pessoa é avisada; CPF inexistente → mesma resposta de um CPF existente.
 - **Critérios de sucesso:**
   - [ ] Concluída a recuperação, o token do aparelho antigo deixa de funcionar.
-  - [ ] Pix tentado nas 24 h seguintes é recusado com o horário de liberação.
   - [ ] Selfie que não confere aparece na fila do painel, e nada muda na conta antes da decisão.
 - **Dependências:** R-01, R-04.
 - **Telas:** esqueci o acesso, verificação, nova senha, em análise; painel: fila de recuperação.
@@ -184,7 +182,9 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
   - [ ] Dois toques em "confirmar" geram um Pix.
   - [ ] 100 envios concorrentes numa conta com saldo para 1 resultam em 1 aprovado e saldo nunca negativo.
   - [ ] Derrubar o serviço entre a reserva e a resposta do provedor não perde nem duplica o valor.
-- **Dependências:** R-06, R-08.
+  - [ ] Depois do 5º erro na senha de transação, nem a senha certa envia dinheiro até a recuperação.
+  - [ ] Pix tentado nas 24 h após uma recuperação de acesso (R-05) é recusado com o horário de liberação.
+- **Dependências:** R-04, R-05, R-06, R-08.
 - **Telas:** destinatário, valor, confirmação, senha, resultado.
 - **Peso:** valor alto; esforço G; risco alto (o coração do sistema).
 - **Premissas:** nenhuma.
@@ -215,7 +215,6 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Casos de erro:** sem rede → guarda o texto e oferece tentar de novo; mensagem vazia → não envia; quem não consegue entrar no app → usa a recuperação (R-05).
 - **Critérios de sucesso:**
   - [ ] Mensagem enviada aparece na fila do painel, e a resposta aparece no app.
-  - [ ] Cliente com bloqueio total consegue enviar e ler mensagens.
   - [ ] Um cliente nunca vê a conversa de outro.
 - **Dependências:** R-01, R-04.
 - **Telas:** ajuda, conversa; painel: atendimentos.
@@ -233,6 +232,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
   - [ ] Após o bloqueio, nenhuma nova saída é aceita.
   - [ ] Pix recebido é creditado no bloqueio de saída e devolvido no total.
   - [ ] Bloqueio e desbloqueio aparecem na auditoria com autor e motivo.
+  - [ ] Cliente com bloqueio total consegue enviar e ler mensagens (R-26).
 - **Dependências:** R-01, R-08, R-09, R-26.
 - **Telas:** painel: conta do cliente; app: conta bloqueada.
 - **Peso:** valor alto; esforço P; risco alto.
