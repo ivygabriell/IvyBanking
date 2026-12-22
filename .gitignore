@@ -33,5 +33,14 @@ bin/
 # Project Data
 /src/private/
 
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
 # Configuração local do Claude Code, só desta máquina
 /.claude/settings.local.json

@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Testar as travas do processo
+        run: node --test processo/testes/*.test.mjs
       # Projeto recém-criado ainda não tem package.json: o CI passa com aviso até o primeiro PR da stack.
       - name: Conferir se a stack já foi definida
         id: stack

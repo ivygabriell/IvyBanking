@@ -5,7 +5,7 @@
 # Variáveis opcionais:
 #   WORKTREES_DIR  pasta das tarefas (padrão: ../<nome-do-projeto>-tarefas)
 #   PORTA_INICIAL  primeira porta da faixa de 10 portas das tarefas (padrão: 3010)
-#   INSTALL_CMD    comando de instalação das dependências (padrão: npm ci --silent); SKIP_INSTALL=1 pula
+#   INSTALL_CMD    comando de instalação das dependências (padrão: npm ci --silent, só se houver package-lock.json); SKIP_INSTALL=1 pula
 #   DEV_CMD        comando do servidor, com {porta} no lugar da porta (padrão: npm run dev -- --port {porta})
 set -euo pipefail
 
@@ -55,7 +55,11 @@ mkdir -p "$base"
 git -C "$raiz" worktree add -b "$branch" "$dir" origin/main --quiet
 
 if [[ "${SKIP_INSTALL:-}" != "1" ]]; then
-  (cd "$dir" && eval "${INSTALL_CMD:-npm ci --silent}")
+  if [[ -n "${INSTALL_CMD:-}" ]]; then
+    (cd "$dir" && eval "$INSTALL_CMD")
+  elif [[ -f "$dir/package-lock.json" ]]; then
+    (cd "$dir" && npm ci --silent)
+  fi
 fi
 
 dev="${DEV_CMD:-npm run dev -- --port {porta}}"

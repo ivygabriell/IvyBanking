@@ -2,7 +2,7 @@
 name: Tarefa
 description: Uma tarefa para uma sessão Builder (veja o documento de desenvolvimento do projeto)
 title: "[tarefa] "
-labels: ["tarefa"]
+# Sem etiqueta automática: o repositório é público, e só a Lead marca uma issue como tarefa.
 body:
   - type: markdown
     attributes:

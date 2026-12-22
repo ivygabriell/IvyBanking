@@ -72,6 +72,8 @@ function aprovacaoDoCorpo(corpo) {
 }
 
 const comPrefixo = (s) => (/^(agent-skills|security-audit):/.test(s) ? s : `agent-skills:${s}`);
+// Texto do PR que volta numa mensagem do hook: só letras, números e pouco mais, para não virar instrução à sessão
+const citar = (s) => String(s).replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 40);
 const semAcento = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const DIR_AGENTES = join(RAIZ, 'processo', 'agentes');
 
@@ -117,7 +119,7 @@ function exigencias({ papel, cenarios, trilha, arquivos, linhas, exigirPapel = t
   const skills = [];
   const somar = (skill, origem) => { if (!skills.some((s) => s.skill === skill)) skills.push({ skill, origem }); };
   if (!papel && exigirPapel) erros.push(`O PR não declara o papel. Preencha "Papel:" com o harness de quem fez o trabalho: ${papeis.join(', ')}.`);
-  else if (papel && !papeis.includes(papel)) erros.push(`O papel "${papel}" não tem harness em processo/agentes/. Use: ${papeis.join(', ')}.`);
+  else if (papel && !papeis.includes(papel)) erros.push(`O papel "${citar(papel)}" não tem harness em processo/agentes/. Use: ${papeis.join(', ')}.`);
   else if (papel) for (const s of skillsDoPapel(papel)) somar(s, `papel ${papel}`);
   const mapa = mapaDeCenarios();
   const nomes = mapa.map((c) => c.nome).join(', ');
@@ -127,7 +129,7 @@ function exigencias({ papel, cenarios, trilha, arquivos, linhas, exigirPapel = t
   const validos = [];
   for (const c of declarados) {
     const achado = mapa.find((x) => semAcento(x.nome) === semAcento(c));
-    if (!achado) { erros.push(`O cenário "${c}" não está no mapa de processo/agentes/builder.md. Use: ${nomes}.`); continue; }
+    if (!achado) { erros.push(`O cenário "${citar(c)}" não está no mapa de processo/agentes/builder.md. Use: ${nomes}.`); continue; }
     validos.push(achado.nome);
     for (const s of achado.skills) somar(s, `cenário ${achado.nome}`);
   }
@@ -171,16 +173,26 @@ function avaliar({ arquivos, trilha, papel, cenarios, linhas = null, exigirPapel
   return { trilha, areas, requer_aprovacao: requer, motivos, aprovacao_declarada: aprovacao, etiquetas, ...ex, erros };
 }
 
+// Os arquivos do PR pela API paginada: "gh pr view --json files" corta em 100 sem avisar e não mostra o nome antigo.
+function arquivosDoPr(gh, numero, total) {
+  const r = spawnSync(gh, ['api', '--paginate', `repos/{owner}/{repo}/pulls/${numero}/files?per_page=100`,
+    '--jq', '.[] | {nome: .filename, anterior: .previous_filename}'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) sair(2, `Não consegui listar os arquivos do PR #${numero}: ${(r.stderr || '').trim()}`);
+  const lista = r.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  if (lista.length !== total) sair(2, `O PR #${numero} tem ${total} arquivos, mas só consegui ler ${lista.length}. Divida o PR.`);
+  return [...new Set(lista.flatMap((a) => [a.nome, a.anterior]).filter(Boolean))];
+}
+
 function lerPr(numero) {
   const gh = process.env.POLITICA_GH || 'gh';
-  const r = spawnSync(gh, ['pr', 'view', String(numero), '--json', 'number,headRefOid,headRefName,body,files,additions,deletions,labels'], { encoding: 'utf8' });
+  const r = spawnSync(gh, ['pr', 'view', String(numero), '--json', 'number,headRefOid,headRefName,body,changedFiles,additions,deletions,labels'], { encoding: 'utf8' });
   if (r.status !== 0) sair(2, `Não consegui ler o PR #${numero}: ${(r.stderr || '').trim()}`);
   const dados = JSON.parse(r.stdout);
   const linhas = Number.isFinite(dados.additions) ? dados.additions + (dados.deletions || 0) : null;
   return {
     pr: dados.number, sha: dados.headRefOid, branch: dados.headRefName || null, trilha: trilhaDoCorpo(dados.body),
     papel: (campoDoCorpo(dados.body, 'Papel') || '').toLowerCase() || null, cenarios: campoDoCorpo(dados.body, 'Cen[áa]rios'),
-    arquivos: (dados.files || []).map((f) => f.path), linhas,
+    arquivos: arquivosDoPr(gh, dados.number, dados.changedFiles), linhas,
     aprovacao: aprovacaoDoCorpo(dados.body), etiquetas: (dados.labels || []).map((l) => l.name),
   };
 }
