@@ -50,19 +50,19 @@ Mantenha **uma linha por memória** no índice (`MEMORY.md`), com um gancho que 
 
 ## Memória deste projeto
 
-Estado (2026-12-16): Fase 0 concluída; Fase 1 pesquisada (`processo/achados-fase-1.md`). App de referência da pessoa: C6 Bank. Em Fase 2: `processo/requisitos.md` (R-01 a R-25) aprovado pela pessoa em 2026-12-16. Próximo: identidade e telas (Designer, Penpot; começa pelas referências da pessoa), e só então a spec.
+Estado (2026-12-21): Fase 0 concluída; Fase 1 pesquisada (`processo/achados-fase-1.md`). App de referência da pessoa: C6 Bank. Em Fase 2: `processo/requisitos.md` (R-01 a R-26) aprovado e ajustado. O GitHub renomeou o repositório para `ivygabriell/IvyBanking`. Próximo: fechar a lista "Antes do design" abaixo; depois identidade e telas (Designer, Penpot; começa pelas referências da pessoa), e só então a spec.
 
-Decisão da pessoa (Fase 1): investimentos saem da v1 e vão para a v2 (estão fora do escopo legal do BaaS). Vale sobre a lista da v1 abaixo.
+Decisão da pessoa (Fase 1): investimentos ficam para a v2 (estão fora do escopo legal do BaaS).
 
 Decisões da pessoa (Fase 0):
 - Banco digital o mais real possível, público e, no destino, com dinheiro real; projeto de aprendizado feito para uso real.
-- v1: conta, Pix, cartão, boletos, caixinhas, crédito e investimentos.
+- v1: conta, Pix, cartão, boletos, caixinhas e crédito.
 - App de celular para o cliente e painel web interno de operação.
 - Stack: Java 21 + Spring Boot + PostgreSQL; app em React Native (Expo); painel em React.
 
 Suposições da Lead, confirmadas pela pessoa:
 - Dinheiro real via Banking as a Service. Tudo se constrói em sandbox; ligar o dinheiro real é etapa separada, com aprovação da pessoa, após CNPJ, contrato, KYC, LGPD e auditoria.
-- Marcos: conta e Pix → boletos e caixinhas → cartão → crédito → investimentos (a ordem final se aprova nos requisitos).
+- Marcos: conta e Pix → boletos e caixinhas → cartão → crédito.
 - Nada pago por enquanto; qualquer custo vai antes à pessoa.
 - Do zero: o Java de console antigo fica no histórico e não é reaproveitado.
 - Sucesso: outra pessoa abre a conta e usa todas as funções sem ajuda, o saldo bate com o ledger e a pessoa dona sabe explicar por dentro.
@@ -73,9 +73,9 @@ Pendências (revisão do processo em 2026-12-16), na ordem:
 Antes do design:
 - [x] Versionar o processo no repositório público: autorizado pela pessoa em 2026-12-16. `.claude/settings.local.json` fica de fora (configuração da máquina).
 - [x] Sessões em `claude-opus-5-5`: a pessoa trocou o modelo da Lead em 2026-12-16 (as Fases 0 e 1 e os requisitos foram feitos em Sonnet 5.5).
-- [ ] Correções nos requisitos aprovados (passam pela pessoa): ninguém cria a senha de login (R-02/R-04); a análise de selfie do R-05 não tem fila nem tela no painel; o limite de aparelho não cadastrado do R-10 nunca dispara com a regra do R-04; o R-11 promete "como falar com a equipe" e não há canal.
+- [x] Correções nos requisitos aprovados: sete mudanças, aplicadas em 2026-12-21 (lista no topo de `processo/requisitos.md`).
 - [ ] Commitar o reinício (Java antigo apagado e não commitado), por PR.
-- [ ] Criar etiquetas `precisa-da-sua-aprovacao`, `lead-integra`, `tarefa`, `precisa-validação`, `bloqueada`.
+- [x] Etiquetas `precisa-da-sua-aprovacao`, `lead-integra`, `tarefa`, `precisa-validação` e `bloqueada`.
 - [ ] Penpot: pessoa abre o arquivo e conecta o plugin MCP (desconectado em 2026-12-16); preencher a linha `Telas:`.
 
 Fase 2, em ordem:
@@ -90,9 +90,15 @@ Fase 3 e antes do primeiro código:
 - [ ] Adaptar `ci.yml` (hoje é modelo Node e passa sem testar nada) e os caminhos de `aprovacoes.json` à stack.
 - [ ] Preencher "Comandos do projeto" no `DESENVOLVIMENTO.md`.
 - [ ] Ambiente: só há JDK 26 instalado (stack pede 21); Docker estava parado.
-- [ ] Proteção da `main` depois do primeiro CI verde, exigindo os dois checks.
+- [ ] Exigir os dois checks na proteção da `main` depois do primeiro PR com a política verde. A proteção básica (só por PR, sem push forçado nem exclusão, inclusive administradores) está ativa desde 2026-12-21.
 
 Depois:
 - [ ] README com `metodo:project-showcase` após a primeira entrega integrada.
 - [ ] Auditoria `security-audit` antes da primeira publicação; publicação só com autorização.
 - [ ] Fase 9: retrospectiva ao fim de cada marco grande.
+- [ ] Menores, da revisão do PR #2: o registro de personas conta a chamada, não a conclusão, e não guarda o SHA (a Lead confere os pareceres à mão); `remover-tarefa.sh` não valida o formato do slug; canal privado para relatar vulnerabilidade; fixar as Actions por SHA quando houver segredo ou publicação; durações de "bloqueio temporário" e "carência" se fecham na spec.
+- [ ] Decisão da pessoa, sem pressa: o histórico antigo da `main` expõe um e-mail pessoal. Apagar exige reescrever o histórico.
+
+Aprendizados:
+- As travas que vêm do método também precisam de teste. A revisão do PR #2 achou nelas uma negação que contava como aprovação, formas de push que escapavam e uma lista de arquivos cortada em 100. Os testes ficam em `processo/testes/`, rodam no CI, e os defeitos valem uma proposta ao método na Fase 9.
+- Commits usam o endereço `noreply` do GitHub, configurado só neste repositório.

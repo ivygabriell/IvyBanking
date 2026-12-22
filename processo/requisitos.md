@@ -1,6 +1,7 @@
 # Requisitos · v1
 
 Status: **aprovado pela pessoa em 2026-12-16** (lista R-01 a R-25, pesos, ordem e as cinco escolhas apresentadas: cartão só virtual com limite garantido; caixinhas sem rendimento; cadastro e empréstimo aprovados manualmente; um aparelho por cliente com trava de 24 h após recuperação; boleto só para pagar). Mensagem dela na sessão da Lead: "aprovados".
+Ajustado em 2026-12-21, com sete mudanças listadas pela Lead e autorizadas pela pessoa ("prossiga"): senha de login no cadastro (R-02); fila de recuperação no painel (R-05); aparelho não cadastrado em modo restrito (R-04, R-10); atendimento (R-26, novo); recuperação e limite de erros da senha de transação (R-04, R-05); encerramento só sem pendências (R-25); efeito de cada tipo de bloqueio sobre o Pix recebido (R-08, R-11).
 Base: `memoria-do-projeto.md` (Fase 0) e `achados-fase-1.md` (Fase 1). Referência de produto: C6 Bank.
 
 Valem para todos os requisitos:
@@ -22,25 +23,26 @@ Valem para todos os requisitos:
 | R-08 | Receber Pix | alto | M | alto | 8 |
 | R-09 | Enviar Pix | alto | G | alto | 9 |
 | R-10 | Ver e ajustar limites do Pix | alto | M | alto | 10 |
-| R-11 | Bloquear e desbloquear uma conta no painel | alto | P | alto | 11 |
-| R-12 | Resolver transações travadas no painel | alto | M | alto | 12 |
-| R-13 | Contestar um Pix por fraude (MED) | médio | G | alto | 13 |
-| R-14 | Locais Seguros | médio | M | alto | 14 |
+| R-26 | Falar com a equipe pelo app | alto | M | médio | 11 |
+| R-11 | Bloquear e desbloquear uma conta no painel | alto | P | alto | 12 |
+| R-12 | Resolver transações travadas no painel | alto | M | alto | 13 |
+| R-13 | Contestar um Pix por fraude (MED) | médio | G | alto | 14 |
+| R-14 | Locais Seguros | médio | M | alto | 15 |
 | | **Marco 2 · Boletos e caixinhas** | | | | |
-| R-15 | Pagar boleto | alto | M | alto | 15 |
-| R-16 | Ver a central de boletos | médio | P | baixo | 16 |
-| R-17 | Guardar e resgatar em caixinhas | médio | M | médio | 17 |
+| R-15 | Pagar boleto | alto | M | alto | 16 |
+| R-16 | Ver a central de boletos | médio | P | baixo | 17 |
+| R-17 | Guardar e resgatar em caixinhas | médio | M | médio | 18 |
 | | **Marco 3 · Cartão** | | | | |
-| R-18 | Ativar cartão virtual com limite garantido | alto | G | alto | 18 |
-| R-19 | Comprar com o cartão | alto | G | alto | 19 |
-| R-20 | Controlar o cartão | alto | P | médio | 20 |
-| R-21 | Ver e pagar a fatura | alto | G | alto | 21 |
+| R-18 | Ativar cartão virtual com limite garantido | alto | G | alto | 19 |
+| R-19 | Comprar com o cartão | alto | G | alto | 20 |
+| R-20 | Controlar o cartão | alto | P | médio | 21 |
+| R-21 | Ver e pagar a fatura | alto | G | alto | 22 |
 | | **Marco 4 · Crédito** | | | | |
-| R-22 | Simular e pedir empréstimo | médio | M | alto | 22 |
-| R-23 | Analisar pedido de empréstimo no painel | médio | M | alto | 23 |
-| R-24 | Pagar as parcelas do empréstimo | médio | G | alto | 24 |
+| R-22 | Simular e pedir empréstimo | médio | M | alto | 23 |
+| R-23 | Analisar pedido de empréstimo no painel | médio | M | alto | 24 |
+| R-24 | Pagar as parcelas do empréstimo | médio | G | alto | 25 |
 | | **Fecha a v1** | | | | |
-| R-25 | Encerrar a conta e exercer direitos da LGPD | alto | M | alto | 25 |
+| R-25 | Encerrar a conta e exercer direitos da LGPD | alto | M | alto | 26 |
 
 Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de até M).
 
@@ -67,14 +69,15 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 ## R-02 · Pedir abertura de conta pelo app
 - **Necessidade:** "quero abrir minha conta pelo celular, sem ir a lugar nenhum".
 - **História:** como visitante, quero enviar meus dados, documento e selfie, para ter uma conta.
-- **Regras de negócio:** pessoa física, 18 anos ou mais; uma conta por CPF; e-mail e celular confirmados por código; o KYC fica atrás da interface do provedor (simulado na v1); mostra termos, aviso de privacidade e a instituição prestadora.
-- **Casos de erro:** CPF inválido → aponta o campo; CPF já cadastrado → oferece recuperar o acesso, sem revelar dados; menor de 18 → explica e encerra; queda no meio → retoma da última etapa.
+- **Regras de negócio:** pessoa física, 18 anos ou mais; uma conta por CPF; e-mail e celular confirmados por código; a pessoa cria a senha de login, com 8 caracteres ou mais e fora das senhas comuns; o KYC fica atrás da interface do provedor (simulado na v1); mostra termos, aviso de privacidade e a instituição prestadora.
+- **Casos de erro:** CPF inválido → aponta o campo; CPF já cadastrado → oferece recuperar o acesso, sem revelar dados; menor de 18 → explica e encerra; senha fraca → diz o que falta; queda no meio → retoma da última etapa.
 - **Critérios de sucesso:**
   - [ ] Cadastro completo termina em "em análise" e aparece na fila do painel.
   - [ ] Dois envios simultâneos com o mesmo CPF geram um único pedido.
   - [ ] Fechar o app na etapa 3 e reabrir volta à etapa 3.
+  - [ ] Aprovado o cadastro, a senha criada nele entra no app.
 - **Dependências:** nenhuma.
-- **Telas:** boas-vindas, dados, documento, selfie, termos, em análise.
+- **Telas:** boas-vindas, dados, criar senha, documento, selfie, termos, em análise.
 - **Peso:** valor alto (porta de entrada); esforço M; risco alto (dados pessoais e biométricos).
 - **Premissas:** na v1 não se usam documentos reais de ninguém; só massa fictícia.
 - **Prioridade proposta:** 2.
@@ -98,28 +101,30 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 ## R-04 · Entrar no app em um aparelho cadastrado
 - **Necessidade:** "quero entrar rápido, e que ninguém entre por mim".
 - **História:** como cliente, quero entrar com senha ou biometria no meu aparelho, para acessar minha conta.
-- **Regras de negócio:** primeiro acesso cadastra o aparelho com código de confirmação; biometria é opcional; sessão expira após 5 min sem uso; operações com dinheiro pedem a senha de transação.
-- **Casos de erro:** 5 senhas erradas → bloqueio temporário; aparelho novo → exige confirmação e avisa o e-mail; sem rede → mensagem e tentar de novo.
+- **Regras de negócio:** primeiro acesso cadastra o aparelho com código de confirmação; biometria é opcional; sessão expira após 5 min sem uso; operações com dinheiro pedem a senha de transação. Só um aparelho fica cadastrado; outro aparelho, depois do código, entra em modo restrito: vê saldo e extrato e envia Pix no teto do R-10. Para virar o aparelho cadastrado, passa pela verificação do R-05 e substitui o anterior.
+- **Casos de erro:** 5 senhas erradas → bloqueio temporário; 5 erros na senha de transação → ela é bloqueada, o app continua aberto para consulta e a recuperação segue o R-05; aparelho novo → exige confirmação e avisa o e-mail; sem rede → mensagem e tentar de novo.
 - **Critérios de sucesso:**
   - [ ] Credencial correta em aparelho não cadastrado não dá acesso ao saldo antes da confirmação.
   - [ ] Após 5 min parado, a próxima chamada à API é recusada.
+  - [ ] Depois do 5º erro na senha de transação, nem a senha certa envia dinheiro até a recuperação.
 - **Dependências:** R-03.
 - **Telas:** login, confirmar aparelho, criar senha de transação.
 - **Peso:** valor alto; esforço M; risco alto (tomada de conta).
-- **Premissas:** um aparelho ativo por cliente na v1.
+- **Premissas:** um aparelho cadastrado por cliente na v1; os outros só em modo restrito.
 - **Prioridade proposta:** 4.
 - **Fora do escopo:** login social.
 
 ## R-05 · Recuperar o acesso
 - **Necessidade:** "troquei de celular ou esqueci a senha, e meu dinheiro está lá".
-- **História:** como cliente, quero redefinir senha e aparelho, para voltar à minha conta.
+- **História:** como cliente, quero redefinir a senha de login, a de transação ou o aparelho, para voltar à minha conta.
 - **Regras de negócio:** exige e-mail, celular e nova selfie; encerra as sessões antigas; após recuperar, envio de dinheiro fica travado por 24 h.
-- **Casos de erro:** selfie não confere → vai para análise no painel; CPF inexistente → mesma resposta de um CPF existente.
+- **Casos de erro:** selfie não confere → entra na fila de recuperação do painel, onde um operador aprova ou recusa com motivo, e a pessoa é avisada; CPF inexistente → mesma resposta de um CPF existente.
 - **Critérios de sucesso:**
   - [ ] Concluída a recuperação, o token do aparelho antigo deixa de funcionar.
   - [ ] Pix tentado nas 24 h seguintes é recusado com o horário de liberação.
-- **Dependências:** R-04.
-- **Telas:** esqueci o acesso, verificação, nova senha.
+  - [ ] Selfie que não confere aparece na fila do painel, e nada muda na conta antes da decisão.
+- **Dependências:** R-01, R-04.
+- **Telas:** esqueci o acesso, verificação, nova senha, em análise; painel: fila de recuperação.
 - **Peso:** valor alto; esforço M; risco alto (é o caminho preferido do golpista).
 - **Premissas:** 24 h de trava é aceitável; validar em teste com pessoas.
 - **Prioridade proposta:** 5.
@@ -159,7 +164,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Necessidade:** "quero que o dinheiro caia e eu fique sabendo".
 - **História:** como cliente, quero receber por chave ou QR code, para ser pago.
 - **Regras de negócio:** crédito só após confirmação do provedor; identidade do evento é o identificador fim a fim do Pix; QR com ou sem valor; notificação no app.
-- **Casos de erro:** webhook repetido → ignora; assinatura inválida → rejeita e registra; conta bloqueada → devolve.
+- **Casos de erro:** webhook repetido → ignora; assinatura inválida → rejeita e registra; conta com bloqueio total → devolve; com bloqueio só de saída → credita (os bloqueios são entregues no R-11).
 - **Critérios de sucesso:**
   - [ ] O mesmo webhook entregue 10 vezes em paralelo gera um crédito.
   - [ ] Webhook com assinatura inválida não altera nenhum saldo.
@@ -195,26 +200,44 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
   - [ ] Com o padrão, Pix de R$ 1.000,01 às 23h é recusado.
   - [ ] Dois envios concorrentes que juntos passam do limite não passam os dois.
   - [ ] Pedido de aumento não vale antes do fim da carência.
+  - [ ] Em modo restrito, Pix de R$ 200,01 é recusado, e o total do dia não passa de R$ 1.000.
 - **Dependências:** R-09.
 - **Telas:** meus limites, editar limite.
 - **Peso:** valor alto (regulatório); esforço M; risco alto.
-- **Premissas:** a regra de aparelho não cadastrado convive com R-04 (um aparelho ativo); detalhar na spec.
+- **Premissas:** aparelho não cadastrado é o que está em modo restrito (R-04).
 - **Prioridade proposta:** 10.
 - **Fora do escopo:** limite por contato.
+
+## R-26 · Falar com a equipe pelo app
+- **Necessidade:** "minha conta travou e não tem ninguém para me explicar".
+- **História:** como cliente, quero mandar uma mensagem à equipe e ler a resposta, para resolver um problema.
+- **Regras de negócio:** conversas por assunto, no app e no painel; funciona com a conta bloqueada; toda resposta registra quem respondeu; o app avisa quando chega resposta e lembra que a equipe nunca pede senha.
+- **Casos de erro:** sem rede → guarda o texto e oferece tentar de novo; mensagem vazia → não envia; quem não consegue entrar no app → usa a recuperação (R-05).
+- **Critérios de sucesso:**
+  - [ ] Mensagem enviada aparece na fila do painel, e a resposta aparece no app.
+  - [ ] Cliente com bloqueio total consegue enviar e ler mensagens.
+  - [ ] Um cliente nunca vê a conversa de outro.
+- **Dependências:** R-01, R-04.
+- **Telas:** ajuda, conversa; painel: atendimentos.
+- **Peso:** valor alto (sem ele, conta bloqueada não tem saída); esforço M; risco médio (dados pessoais na conversa).
+- **Premissas:** sem prazo de resposta garantido na v1.
+- **Prioridade proposta:** 11, antes do bloqueio de conta, que depende dele.
+- **Fora do escopo:** chat ao vivo, robô, anexos, telefone.
 
 ## R-11 · Bloquear e desbloquear uma conta no painel
 - **Necessidade:** "se algo está errado com uma conta, preciso parar o dinheiro agora".
 - **História:** como operador, quero bloquear uma conta, para conter fraude.
-- **Regras de negócio:** bloqueio de saída ou total; exige motivo; o cliente vê que está bloqueada e como falar com a equipe.
+- **Regras de negócio:** bloqueio de saída (recebe, não envia) ou total (não envia, e o que chega é devolvido); exige motivo; o cliente vê que está bloqueada e fala com a equipe pelo R-26.
 - **Casos de erro:** bloqueio durante um Pix em processamento → o Pix em curso se resolve, novos são recusados.
 - **Critérios de sucesso:**
   - [ ] Após o bloqueio, nenhuma nova saída é aceita.
+  - [ ] Pix recebido é creditado no bloqueio de saída e devolvido no total.
   - [ ] Bloqueio e desbloqueio aparecem na auditoria com autor e motivo.
-- **Dependências:** R-01, R-09.
+- **Dependências:** R-01, R-08, R-09, R-26.
 - **Telas:** painel: conta do cliente; app: conta bloqueada.
 - **Peso:** valor alto; esforço P; risco alto.
 - **Premissas:** nenhuma.
-- **Prioridade proposta:** 11.
+- **Prioridade proposta:** 12.
 - **Fora do escopo:** bloqueio judicial (Sisbajud).
 
 ## R-12 · Resolver transações travadas no painel
@@ -229,7 +252,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** painel: pendências, conciliação.
 - **Peso:** valor alto; esforço M; risco alto.
 - **Premissas:** nenhuma.
-- **Prioridade proposta:** 12.
+- **Prioridade proposta:** 13.
 - **Fora do escopo:** resolução automática.
 
 ## R-13 · Contestar um Pix por fraude (MED)
@@ -244,7 +267,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** contestar, andamento; painel: contestações.
 - **Peso:** valor médio; esforço G; risco alto.
 - **Premissas:** o fluxo com o BCB é simulado na v1.
-- **Prioridade proposta:** 13.
+- **Prioridade proposta:** 14.
 - **Fora do escopo:** rastreio entre instituições reais.
 
 ## R-14 · Locais Seguros
@@ -259,7 +282,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** locais seguros, novo local, pausa.
 - **Peso:** valor médio; esforço M; risco alto (localização é dado pessoal e pode ser falsificada).
 - **Premissas:** é barreira extra, não controle único.
-- **Prioridade proposta:** 14.
+- **Prioridade proposta:** 15.
 - **Fora do escopo:** detecção por Wi-Fi.
 
 # Marco 2 · Boletos e caixinhas
@@ -276,7 +299,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** escanear, conferir, resultado.
 - **Peso:** valor alto; esforço M; risco alto.
 - **Premissas:** consulta de boleto coberta pelo simulador e por Asaas ou Stark Bank.
-- **Prioridade proposta:** 15.
+- **Prioridade proposta:** 16.
 - **Fora do escopo:** emitir boleto, débito automático.
 
 ## R-16 · Ver a central de boletos
@@ -290,7 +313,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** central de boletos.
 - **Peso:** valor médio; esforço P; risco baixo.
 - **Premissas:** sem DDA na v1; a pessoa salva o boleto.
-- **Prioridade proposta:** 16.
+- **Prioridade proposta:** 17.
 - **Fora do escopo:** DDA.
 
 ## R-17 · Guardar e resgatar em caixinhas
@@ -305,7 +328,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** caixinhas, nova, detalhe.
 - **Peso:** valor médio; esforço M; risco médio.
 - **Premissas:** rendimento é investimento, fica para a v2.
-- **Prioridade proposta:** 17.
+- **Prioridade proposta:** 18.
 - **Fora do escopo:** rendimento, caixinha compartilhada.
 
 # Marco 3 · Cartão
@@ -322,7 +345,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** cartão: ativar, garantia, dados.
 - **Peso:** valor alto; esforço G; risco alto (PCI).
 - **Premissas:** emissão simulada na v1; limite garantido permite ter cartão antes da análise de crédito.
-- **Prioridade proposta:** 18.
+- **Prioridade proposta:** 19.
 - **Fora do escopo:** cartão físico, débito, adicional, pontos.
 
 ## R-19 · Comprar com o cartão
@@ -337,7 +360,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** compras do cartão, detalhe.
 - **Peso:** valor alto; esforço G; risco alto.
 - **Premissas:** compras geradas por um simulador de adquirente.
-- **Prioridade proposta:** 19.
+- **Prioridade proposta:** 20.
 - **Fora do escopo:** parcelamento, moeda estrangeira, chargeback.
 
 ## R-20 · Controlar o cartão
@@ -351,7 +374,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** controles do cartão.
 - **Peso:** valor alto; esforço P; risco médio.
 - **Premissas:** nenhuma.
-- **Prioridade proposta:** 20.
+- **Prioridade proposta:** 21.
 - **Fora do escopo:** limite por categoria.
 
 ## R-21 · Ver e pagar a fatura
@@ -366,7 +389,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** fatura, pagar, faturas anteriores.
 - **Peso:** valor alto; esforço G; risco alto.
 - **Premissas:** regras de multa, juros e teto do rotativo se conferem na spec.
-- **Prioridade proposta:** 21.
+- **Prioridade proposta:** 22.
 - **Fora do escopo:** parcelamento da fatura.
 
 # Marco 4 · Crédito
@@ -383,7 +406,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** simular, proposta, em análise.
 - **Peso:** valor médio; esforço M; risco alto (crédito ao consumidor).
 - **Premissas:** produto único, parcelas fixas (Price).
-- **Prioridade proposta:** 22.
+- **Prioridade proposta:** 23.
 - **Fora do escopo:** consignado, cheque especial, portabilidade.
 
 ## R-23 · Analisar pedido de empréstimo no painel
@@ -397,7 +420,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** painel: fila de crédito; app: aceitar contrato.
 - **Peso:** valor médio; esforço M; risco alto.
 - **Premissas:** quem concede é a instituição parceira; nós operamos o fluxo.
-- **Prioridade proposta:** 23.
+- **Prioridade proposta:** 24.
 - **Fora do escopo:** motor de score próprio, consulta ao SCR.
 
 ## R-24 · Pagar as parcelas do empréstimo
@@ -412,7 +435,7 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 - **Telas:** meu empréstimo, parcela, antecipar.
 - **Peso:** valor médio; esforço G; risco alto.
 - **Premissas:** nenhuma.
-- **Prioridade proposta:** 24.
+- **Prioridade proposta:** 25.
 - **Fora do escopo:** renegociação.
 
 # Fecha a v1
@@ -420,14 +443,15 @@ Esforço: P pequeno, M médio, G grande (no plano, G se divide em tarefas de at�
 ## R-25 · Encerrar a conta e exercer direitos da LGPD
 - **Necessidade:** "se eu quiser ir embora, quero levar meu dinheiro e saber o que fazem com meus dados".
 - **História:** como cliente, quero encerrar a conta e baixar ou corrigir meus dados, para ter controle.
-- **Regras de negócio:** só encerra com saldo zero e sem dívida; registros com guarda legal são retidos e o restante é apagado ou anonimizado; exportação dos próprios dados pelo app.
-- **Casos de erro:** há saldo, fatura ou empréstimo → lista o que falta resolver.
+- **Regras de negócio:** só encerra com saldo zero, sem dívida, sem operação em processamento e sem contestação ou bloqueio cautelar em aberto; registros com guarda legal são retidos e o restante é apagado ou anonimizado; exportação dos próprios dados pelo app.
+- **Casos de erro:** há saldo, fatura, empréstimo, operação em processamento ou contestação → lista o que falta resolver.
 - **Critérios de sucesso:**
   - [ ] Conta com R$ 0,01 não encerra.
+  - [ ] Conta com saldo zero e um Pix em processamento não encerra.
   - [ ] Após encerrar, o login falha e o ledger continua íntegro.
-- **Dependências:** R-17, R-21, R-24.
+- **Dependências:** R-13, R-17, R-21, R-24.
 - **Telas:** meus dados, encerrar conta.
 - **Peso:** valor alto (obrigação legal); esforço M; risco alto (exclusão de dados).
 - **Premissas:** prazos de guarda se definem no mapa de riscos.
-- **Prioridade proposta:** 25, depende de conhecer todas as dívidas possíveis.
+- **Prioridade proposta:** 26, depende de conhecer todas as dívidas possíveis.
 - **Fora do escopo:** portabilidade de salário.
