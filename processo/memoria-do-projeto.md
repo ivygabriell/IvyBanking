@@ -50,7 +50,7 @@ Mantenha **uma linha por memória** no índice (`MEMORY.md`), com um gancho que 
 
 ## Memória deste projeto
 
-Estado (2026-12-21): Fase 0 concluída; Fase 1 pesquisada (`processo/achados-fase-1.md`). App de referência da pessoa: C6 Bank. Em Fase 2: `processo/requisitos.md` (R-01 a R-26) aprovado e ajustado. O GitHub renomeou o repositório para `ivygabriell/IvyBanking`. Próximo: fechar a lista "Antes do design" abaixo; depois identidade e telas (Designer, Penpot; começa pelas referências da pessoa), e só então a spec.
+Estado (2026-12-22): processo versionado na `main` (PR #2). Fase 0 concluída; Fase 1 pesquisada (`processo/achados-fase-1.md`). App de referência da pessoa: C6 Bank. Em Fase 2: `processo/requisitos.md` (R-01 a R-26) aprovado e ajustado. O GitHub renomeou o repositório para `ivygabriell/IvyBanking`. Próximo: fechar a lista "Antes do design" abaixo; depois identidade e telas (Designer, Penpot; começa pelas referências da pessoa), e só então a spec.
 
 Decisão da pessoa (Fase 1): investimentos ficam para a v2 (estão fora do escopo legal do BaaS).
 
@@ -74,9 +74,10 @@ Antes do design:
 - [x] Versionar o processo no repositório público: autorizado pela pessoa em 2026-12-16. `.claude/settings.local.json` fica de fora (configuração da máquina).
 - [x] Sessões em `claude-opus-5-5`: a pessoa trocou o modelo da Lead em 2026-12-16 (as Fases 0 e 1 e os requisitos foram feitos em Sonnet 5.5).
 - [x] Correções nos requisitos aprovados: sete mudanças, aplicadas em 2026-12-21 (lista no topo de `processo/requisitos.md`).
-- [ ] Commitar o reinício (Java antigo apagado e não commitado), por PR.
+- [x] Remover o Java antigo por PR, com o README e a configuração do IntelliJ dele. O repositório fica sem README até a primeira entrega.
 - [x] Etiquetas `precisa-da-sua-aprovacao`, `lead-integra`, `tarefa`, `precisa-validação` e `bloqueada`.
-- [ ] Penpot: pessoa abre o arquivo e conecta o plugin MCP (desconectado em 2026-12-16); preencher a linha `Telas:`.
+- [ ] Método 23.0.0: plugins atualizados na máquina em 2026-12-22; falta o ok da pessoa no diff e o PR (cinco arquivos, só regras da auditoria de segurança e a versão).
+- [ ] Penpot: pessoa abre o arquivo e conecta o plugin MCP (ainda desconectado em 2026-12-22); preencher a linha `Telas:`.
 
 Fase 2, em ordem:
 - [ ] Referências da pessoa → identidade (portão) → nome do app (sem "banco"/"bank").
